@@ -1,0 +1,80 @@
+.Dd December 29, 2026
+.Dt COUNT-YOUR-ISSUES 1
+.Os
+.Sh NAME
+.Nm count-your-issues
+.Nd count issues you have filed across bug trackers
+.Sh SYNOPSIS
+.Nm
+.Ar config.json
+.Sh DESCRIPTION
+.Nm
+queries each tracker listed in
+.Ar config.json
+and prints a line with its name and issue count as each query finishes.
+The final line gives the sum of all counts.
+The order of the tracker lines may vary.
+.Pp
+From a source checkout, use
+.Ic node index.js
+in place of
+.Nm .
+.Sh CONFIGURATION
+Supply a JSON array of objects.
+Each object specifies a provider with the
+.Cm type
+key and the settings for that provider.
+Use separate objects to count issues on multiple instances of the same tracker.
+Repeating a query counts its results again.
+.Bl -tag -width "launchpad"
+.It Cm github
+Set
+.Cm username
+to your GitHub username.
+.It Cm gitlab
+Set
+.Cm username
+and
+.Cm cookie
+to your username and the value of the HTTP Cookie header for the instance.
+The optional
+.Cm instance
+URL defaults to
+.Pa https://gitlab.com .
+.It Cm bugzilla
+Set
+.Cm email
+to the address you use to log in.
+The optional
+.Cm instance
+URL defaults to
+.Pa https://bugzilla.mozilla.org .
+The server must support REST or JSON-RPC.
+.It Cm launchpad
+Set
+.Cm username
+to your Launchpad username.
+.El
+.Pp
+Include the scheme in each instance URL.
+Keep configuration files containing session cookies private and use only
+trusted configuration files.
+.Sh EXAMPLES
+To query GitHub and Bugzilla, save the following as
+.Pa config.json :
+.Bd -literal -offset indent
+[
+  {"type": "github", "username": "alice"},
+  {"type": "bugzilla", "email": "alice@example.net"}
+]
+.Ed
+.Pp
+Run the following from a source checkout:
+.Pp
+.Dl $ node index.js config.json
+.Pp
+To check the output format without contacting a tracker, supply a JSON
+file containing an empty array
+.Pq Li [] .
+The only output will be
+.Ql Total: 0 .
